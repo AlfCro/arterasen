@@ -180,7 +180,18 @@ const places = fs.readdirSync(path.join(previewDir, 'skyltar', 'qr')).map((f) =>
 let server = await serve(previewDir, 4311);
 let base = 'http://localhost:4311';
 
-const shots = [['/sv/', 'light'], ...places.map((p) => [`/sv/${p}/`, 'light']), [`/de/${places[0] ?? ''}/`, 'dark'], ['/intern/', 'light'], ['/intern/status/', 'light'], ['/intern/karta/', 'light'], ['/intern/karta/peka/', 'light'], ['/intern/karta/peka/', 'dark']];
+const shots = [
+  ['/sv/', 'light'],
+  ...places.map((p) => [`/sv/${p}/`, 'light']),
+  [`/de/${places[0] ?? ''}/`, 'dark'],
+  [`/nl/${places[0] ?? ''}/`, 'light'],
+  [`/zh/${places[0] ?? ''}/`, 'light'],
+  ['/intern/', 'light'],
+  ['/intern/status/', 'light'],
+  ['/intern/karta/', 'light'],
+  ['/intern/karta/peka/', 'light'],
+  ['/intern/karta/peka/', 'dark'],
+];
 for (const [url, scheme] of shots) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: scheme });
   const page = await ctx.newPage();
@@ -254,6 +265,8 @@ if (places.length >= 2) {
   await ctx.setOffline(false);
 
   // Wait for the English page to load (it saves the choice) before leaving it; heavier pages lost this race.
+  const menu = await page.$('.lang-menu summary');
+  if (menu) await menu.click();
   await Promise.all([page.waitForURL(/\/en\//, { waitUntil: 'load' }), page.click('a[lang="en"]')]);
   await page.goto(`${base}/gammal-skylt/`, { waitUntil: 'networkidle' });
   if (page.url().endsWith(`/en/${places[0]}/`)) ok('språkval sparas och flyttad skylt leder rätt');
@@ -263,6 +276,21 @@ if (places.length >= 2) {
   if (r.status() === 404) ok('okänd adress ger 404');
   else fail(`okänd adress gav ${r.status()}`);
   await ctx.close();
+
+  // Check additional browser locales (Dutch, Norwegian Bokmål alias, Chinese, Finnish fallback).
+  for (const [locale, expected] of [
+    ['nl-NL', 'nl'],
+    ['nb-NO', 'no'],
+    ['zh-CN', 'zh'],
+    ['fi-FI', 'en'],
+  ]) {
+    const lctx = await browser.newContext({ locale });
+    const lpage = await lctx.newPage();
+    await lpage.goto(`${base}/${places[0]}/`, { waitUntil: 'networkidle' });
+    if (lpage.url().endsWith(`/${expected}/${places[0]}/`)) ok(`locale ${locale} skickar till /${expected}/`);
+    else fail(`locale ${locale} hamnade på ${lpage.url()}, väntade /${expected}/${places[0]}/`);
+    await lctx.close();
+  }
 } else {
   console.log('hoppar över offlinetestet, det behövs minst två platser');
 }

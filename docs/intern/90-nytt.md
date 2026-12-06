@@ -2,8 +2,12 @@
 titel: Nytt i arbetssättet
 flik: Nytt
 ingress: Här skrivs det upp när något ändras i hur vi jobbar. Det senaste står först.
-uppdaterad: 2026-10-21
+uppdaterad: 2026-12-06
 ---
+
+## 2026-12-06
+
+- **Åtta språk på sajten.** Utöver svenska, engelska och tyska finns texterna nu också på nederländska, norska, danska, franska och kinesiska. Besökarens telefon öppnar fortfarande rätt språk själv, och på skylten syns alla språkkoder längst ner. Du skriver och granskar bara på svenska – översättningarna sköts automatiskt och behöver inte korrläsas. Se [Så jobbar vi](../).
 
 ## 2026-10-21
 

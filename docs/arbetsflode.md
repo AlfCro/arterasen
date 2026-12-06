@@ -33,7 +33,7 @@ Avsluta med en kort sammanfattning till Alf: vad som hanterades, vad som väntar
    - Behåll volontärens innehåll och fakta. Korta och förtydliga enligt mallen, men lägg inte till uppgifter som inte står på kortet eller i en källa du har läst.
    - Lägg kortets källor i `kallor`, och länken till Trello-kortet sist. Kortet syns bara för tavlans medlemmar, så länken säger inget till andra.
    - Är något oklart eller motsägelsefullt: skriv det som en fråga i kortkommentaren i steg 11 och låt uppgiften vara utanför texten.
-6. **Översätt** till `en.md` och `de.md` med samma fakta i samma ordning. Använd ordlistan i [AGENTS.md](../AGENTS.md).
+6. **Översätt** till övriga språk i `site.config.json` (`en`, `de`, `nl`, `no`, `da`, `fr`, `zh`) med samma fakta i samma ordning. Använd ordlistan i [AGENTS.md](../AGENTS.md). Föreningen behöver inte korrläsa översättningarna.
 7. **Foton:** när kortet anger fotograf och att föreningen får använda bilden, eller när bilden har en fri licens (se [bilder.md](bilder.md)). `npm run bild -- <fil> <slug>`, sätt `bild` och `fotograf` i `sv.md`, för fri licens också `bildlicens` och `bildkalla`, och `bildtext` i alla språk. Fler bilder: `npm run bild -- <fil> <slug> bild-2` och en rad under `fler_bilder` i varje språkfil.
 8. **Status** är `utkast` i alla språk. Vid ändring av en publicerad plats: behåll `klar`, men PR:en mergas inte förrän ändringen är godkänd (se nedan).
 9. **Kontrollera:** `npm run check` utan fel och `npm run build:preview`. Titta på sidan i mobilbredd.
@@ -42,7 +42,7 @@ Avsluta med en kort sammanfattning till Alf: vad som hanterades, vad som väntar
     - **Ny plats:** merga när `check` är grön. Platsen är utkast och syns bara i granskningsversionen. Granskningslänk: `<granskningUrl>sv/<slug>/`, alltså `https://utkast.arterasen.se/sv/<slug>/`. Utkastsajten byggs om efter merge. Vänta tills kontrollen `Cloudflare Pages: arterasen-utkast` på merge-commiten är grön innan du länkar.
     - **Ändring av publicerad plats:** merga inte. Granskningslänk är PR:ens egen förhandsvisning. Hämta adressen ur Cloudflares kommentar på PR:en eller ur kontrollen `Cloudflare Pages: arterasen-info` (kommandot står under *Miljön i Claude-sessioner* i [AGENTS.md](../AGENTS.md); `gh pr checks` fungerar inte). Grenaliaset är `https://innehall-<slug>.arterasen-info.pages.dev/`.
 11. **Vänta på förhandsvisningen** och öppna länken för att se att sidan finns. Skriv sedan en kommentar på kortet:
-    - Länkar till sidan på svenska, engelska och tyska
+    - Länk till sidan på svenska (övriga språk nås via språkmenyn överst)
     - Beskrivningen är uppdaterad så att den stämmer med `sv.md`
     - Vad du har ändrat jämfört med kortets text, i en eller två meningar
     - Frågor, om det finns några

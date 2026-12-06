@@ -2,9 +2,10 @@
 // and registers the offline cache. Everything is optional: pages work without it.
 (function () {
   var body = document.body;
-  if (body.getAttribute('data-savelang') === '1') {
+  var saveLang = body.getAttribute('data-savelang');
+  if (saveLang) {
     try {
-      localStorage.setItem('lang', document.documentElement.lang);
+      localStorage.setItem('lang', saveLang === '1' ? document.documentElement.lang : saveLang);
     } catch (e) {}
   }
   var sw = body.getAttribute('data-sw');

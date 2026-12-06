@@ -3,12 +3,12 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { CONTENT, PLACES_DIR, SLUG_RE, RESERVED, loadConfig, loadContent } from './content.mjs';
+import { CONTENT, PLACES_DIR, SLUG_RE, isReserved, loadConfig, loadContent } from './content.mjs';
 
 const [slug, title] = process.argv.slice(2);
 const config = loadConfig();
 
-if (!slug || !SLUG_RE.test(slug) || RESERVED.has(slug)) {
+if (!slug || !SLUG_RE.test(slug) || isReserved(slug, config)) {
   console.error('Ange ett namn för adressen med a–z, 0–9 och bindestreck, t.ex.: npm run ny -- karles-lada "Karles lada"');
   console.error('Tänk på att namnet står på skylten och inte kan ändras efter att skylten satts upp.');
   process.exit(1);

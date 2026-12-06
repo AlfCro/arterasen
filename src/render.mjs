@@ -24,10 +24,13 @@ export const up = (depth) => '../'.repeat(depth);
 const stamp = () =>
   new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm', dateStyle: 'short', timeStyle: 'short' }).format(new Date());
 
+const htmlLang = (l) => ui[l]?.htmlLang || l;
+const visualLen = (s) => String(s).replace(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g, 'XX').length;
+
 const LANG_REDIRECT = (langs, fallback, aliases, target) => `(function(){var L=${JSON.stringify(langs)},A=${JSON.stringify(aliases)},p=null;
 try{p=localStorage.getItem("lang")}catch(e){}
 if(L.indexOf(p)<0){p=null;var n=navigator.languages||[navigator.language||""];
-for(var i=0;i<n.length&&!p;i++){var c=String(n[i]||"").slice(0,2).toLowerCase();c=A[c]||c;if(L.indexOf(c)>=0)p=c}}
+for(var i=0;i<n.length&&!p;i++){var c=String(n[i]||"").slice(0,2).toLowerCase();c=L.indexOf(c)>=0?c:(A[c]||c);if(L.indexOf(c)>=0)p=c}}
 location.replace(${target}.replace("{lang}",p||${JSON.stringify(fallback)})+location.hash)})();`;
 
 function head(ctx, { lang, title, description, depth, alternates = [], robots, canonical, inline = '' }) {
@@ -35,7 +38,7 @@ function head(ctx, { lang, title, description, depth, alternates = [], robots, c
   const { css } = ctx.assets;
   const noindex = robots || (ctx.mode.preview ? 'noindex' : null);
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${htmlLang(lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -61,12 +64,16 @@ function previewBanner(ctx, lang, depth) {
 
 function langNav(ctx, lang, hrefFor) {
   const t = ui[lang];
-  return `<nav class="langs" aria-label="${t.chooseLanguage}"><ul>${ctx.config.languages
+  const items = ctx.config.languages
     .map(
       (l) =>
-        `<li><a href="${hrefFor(l)}" lang="${l}" hreflang="${l}"${l === lang ? ' aria-current="page"' : ''}>${ui[l].name}</a></li>`,
+        `<li><a href="${hrefFor(l)}" lang="${htmlLang(l)}" hreflang="${htmlLang(l)}"${l === lang ? ' aria-current="page"' : ''}>${esc(ui[l].name)}</a></li>`,
     )
-    .join('')}</ul></nav>`;
+    .join('');
+  if (ctx.config.languages.length <= 3) {
+    return `<nav class="langs" aria-label="${esc(t.chooseLanguage)}"><ul>${items}</ul></nav>`;
+  }
+  return `<nav class="langs" aria-label="${esc(t.chooseLanguage)}"><details class="lang-menu"><summary>${esc(t.name)}</summary><ul role="list">${items}</ul></details></nav>`;
 }
 
 function footer(ctx, lang, depth) {
@@ -90,7 +97,7 @@ function page(ctx, { lang, depth, title, description, alternates, canonical, hea
   const sw = ctx.mode.preview ? '' : ` data-sw="${r}sw.js"`;
   const intern = bodyClass.split(' ').includes('intern');
   return `${head(ctx, { lang, title, description, depth, alternates, canonical })}
-<body class="${bodyClass}"${saveLang ? ' data-savelang="1"' : ''}${sw}>
+<body class="${bodyClass}"${saveLang ? ` data-savelang="${lang}"` : ''}${sw}>
 <a class="skip" href="#main">${t.skip}</a>
 ${intern ? '' : previewBanner(ctx, lang, depth)}
 ${header}
@@ -111,8 +118,8 @@ ${langNav(ctx, lang, hrefFor)}
 </header>`;
 }
 
-// CC 4.0 deeds exist in Swedish, English and German; the other tools fall back to the plain URL.
-const deed = (url, lang) => (url.includes('/4.0/') ? `${url}deed.${lang}` : url);
+// CC 4.0 deeds use explicit language codes (e.g. deed.zh-hans, deed.no); other tools fall back to the plain URL.
+const deed = (url, lang) => (url.includes('/4.0/') ? `${url}deed.${ui[lang]?.ccDeed || lang}` : url);
 
 // "Foto: <name, linked to the source>, <license, linked to the deed>". CC BY requires all three.
 function photoCredit(t, lang, image) {
@@ -147,7 +154,7 @@ export function placePage(ctx, place, lang, prev, next) {
 
   const facts = (c.fakta || []).length
     ? `<section class="facts" aria-labelledby="facts-h"><h2 id="facts-h">${t.facts}</h2><dl>${c.fakta
-        .map((f) => `<div${String(f.text).length > 14 ? ' class="long"' : ''}><dt>${esc(f.rubrik)}</dt><dd>${esc(f.text)}</dd></div>`)
+        .map((f) => `<div${visualLen(f.text) > 14 ? ' class="long"' : ''}><dt>${esc(f.rubrik)}</dt><dd>${esc(f.text)}</dd></div>`)
         .join('')}</dl></section>`
     : '';
 
@@ -175,7 +182,7 @@ export function placePage(ctx, place, lang, prev, next) {
     title: `${c.titel} – ${t.siteTitle}`,
     description: c.ingress,
     canonical: url(lang),
-    alternates: ctx.config.languages.map((l) => ({ lang: l, href: url(l) })),
+    alternates: ctx.config.languages.map((l) => ({ lang: htmlLang(l), href: url(l) })),
     header: siteHeader(ctx, lang, depth, (l) => `${r}${l}/${place.slug}/`),
     main: `<main id="main" class="place">
 <div class="place-head">
@@ -212,7 +219,7 @@ export function indexPage(ctx, lang) {
     title: t.siteTitle,
     description: s.ingress,
     canonical: `${ctx.config.siteUrl}${lang}/`,
-    alternates: ctx.config.languages.map((l) => ({ lang: l, href: `${ctx.config.siteUrl}${l}/` })),
+    alternates: ctx.config.languages.map((l) => ({ lang: htmlLang(l), href: `${ctx.config.siteUrl}${l}/` })),
     header: siteHeader(ctx, lang, depth, (l) => `../${l}/`),
     main: `<main id="main" class="start">
 <h1 class="start-title">${esc(s.titel)}</h1>
@@ -234,7 +241,7 @@ export function entryPage(ctx, targetSlug, depth = 1) {
 <main id="main">
 <p class="entry-opening">${ui.sv.opening}</p>
 <ul class="entry-langs" role="list">${languages
-    .map((l) => `<li><a href="${r}${path.replace('{lang}', l)}" lang="${l}">${ui[l].name}</a></li>`)
+    .map((l) => `<li><a href="${r}${path.replace('{lang}', l)}" lang="${htmlLang(l)}">${esc(ui[l].name)}</a></li>`)
     .join('')}</ul>
 </main>
 </body>
@@ -245,7 +252,7 @@ export function entryPage(ctx, targetSlug, depth = 1) {
 export function notFoundPage(ctx) {
   // Served for any missing path, so links are root-absolute (the site always lives at a domain root).
   const blocks = ctx.config.languages
-    .map((l) => `<section lang="${l}"><h2>${ui[l].notFoundTitle}</h2><p>${ui[l].notFoundText}</p><p><a href="/${l}/">${ui[l].allPlaces}</a></p></section>`)
+    .map((l) => `<section lang="${htmlLang(l)}"><h2>${ui[l].notFoundTitle}</h2><p>${ui[l].notFoundText}</p><p><a href="/${l}/">${ui[l].allPlaces}</a></p></section>`)
     .join('');
   return `<!doctype html>
 <html lang="${ctx.config.primaryLanguage}">

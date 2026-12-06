@@ -1,16 +1,24 @@
-// Service worker. Mobile coverage on the fäbod can be weak, so every page is cached
-// on the first visit. Pages: network first, cache if the network is slow or gone.
-// Everything else: cache first. The build fills in the cache name and the page list.
+// Service worker. Mobile coverage on the fäbod can be weak, so pages are cached on the
+// first visit. Critical assets are cached atomically; HTML pages are cached in small batches
+// with allSettled so one dropped request on poor signal never aborts installation.
+// Pages: network first, cache if the network is slow or gone. Everything else: cache first.
 
 const CACHE = '__CACHE__';
+const CRITICAL = __CRITICAL__;
 const PRECACHE = __PRECACHE__;
 const SLOW_MS = 3500;
+const BATCH = 6;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
+      .then(async (cache) => {
+        await cache.addAll(CRITICAL);
+        for (let i = 0; i < PRECACHE.length; i += BATCH) {
+          await Promise.allSettled(PRECACHE.slice(i, i + BATCH).map((url) => cache.add(url)));
+        }
+      })
       .then(() => self.skipWaiting()),
   );
 });
@@ -38,6 +46,8 @@ async function page(req) {
     if (res.ok) cache.put(req, res.clone());
     return res;
   });
+  // Prevent an unhandled rejection if the slow timeout wins and the fetch rejects later.
+  network.catch(() => {});
   const slow = new Promise((resolve) => setTimeout(resolve, SLOW_MS, 'slow'));
   try {
     const first = await Promise.race([network, slow]);

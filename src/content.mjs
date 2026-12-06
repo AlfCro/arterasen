@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
+import { ui } from './i18n.mjs';
 
 export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 export const CONTENT = path.join(ROOT, 'content');
@@ -13,6 +14,7 @@ export const INTERN_DIR = path.join(ROOT, 'docs', 'intern');
 export const STATUSES = ['utkast', 'klar'];
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const RESERVED = new Set(['assets', 'bilder', 'intern', 'skyltar', 'index', '404', 'sw', 'robots', 'start']);
+export const isReserved = (slug, config) => RESERVED.has(slug) || (config?.languages || []).includes(slug);
 
 // Licenses that may be used for photos without asking anyone, as long as the credit is shown.
 // Key = what is written in bildlicens, value = the license deed (a language suffix is added for 4.0).
@@ -39,7 +41,6 @@ export function loadConfig() {
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
   if (process.env.SITE_URL) config.siteUrl = process.env.SITE_URL;
   if (!config.siteUrl.endsWith('/')) config.siteUrl += '/';
-  for (const lang of config.languages) RESERVED.add(lang);
   return config;
 }
 
@@ -71,7 +72,18 @@ function jpegSize(file) {
   return null;
 }
 
-const words = (s) => s.replace(/[#*_>`\[\]()]/g, ' ').split(/\s+/).filter(Boolean).length;
+// Counts words in space-delimited scripts and scales CJK characters (~1.7 chars per word)
+// so length warnings work across European and East Asian languages alike.
+const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g;
+function words(s) {
+  const cjk = (s.match(CJK) || []).length;
+  const rest = s
+    .replace(CJK, ' ')
+    .replace(/[#*_>`\[\]()]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.round(rest + cjk * 0.6);
+}
 
 export function loadContent(config) {
   const errors = [];
@@ -80,6 +92,21 @@ export function loadContent(config) {
   const primary = config.primaryLanguage;
   const err = (where, msg) => errors.push(`${where}: ${msg}`);
   const warn = (where, msg) => warnings.push(`${where}: ${msg}`);
+
+  // Config integrity: every language must exist in src/i18n.mjs and not collide with aliases.
+  for (const lang of langs) {
+    if (!ui[lang]) err('site.config.json', `språket "${lang}" saknas i src/i18n.mjs`);
+  }
+  if (!langs.includes(primary)) err('site.config.json', `primaryLanguage "${primary}" finns inte i languages`);
+  if (config.fallbackLanguage && !langs.includes(config.fallbackLanguage))
+    err('site.config.json', `fallbackLanguage "${config.fallbackLanguage}" finns inte i languages`);
+  for (const lang of config.signLanguages || []) {
+    if (!langs.includes(lang)) err('site.config.json', `signLanguages innehåller "${lang}", som inte finns i languages`);
+  }
+  for (const [from, to] of Object.entries(config.languageAliases || {})) {
+    if (langs.includes(from)) warn('site.config.json', `languageAliases mappar "${from}" trots att "${from}" redan finns i languages`);
+    if (!langs.includes(to)) err('site.config.json', `languageAliases mappar "${from}" till "${to}", som inte finns i languages`);
+  }
 
   // Start page
   const start = {};
@@ -105,7 +132,7 @@ export function loadContent(config) {
     const slug = dir.name;
     const base = `content/platser/${slug}`;
     if (!SLUG_RE.test(slug)) err(base, 'mappnamnet får bara innehålla a–z, 0–9 och bindestreck');
-    if (RESERVED.has(slug)) err(base, `"${slug}" är ett reserverat namn`);
+    if (isReserved(slug, config)) err(base, `"${slug}" är ett reserverat namn`);
 
     const place = { slug, langs: {}, dir: path.join(PLACES_DIR, slug) };
     for (const lang of langs) {
@@ -220,6 +247,8 @@ export function loadContent(config) {
     const where = `content/tryckta-skyltar.json (${s.slug})`;
     if (s.flyttad_till) {
       if (s.flyttad_till !== 'start' && !bySlug.has(s.flyttad_till)) err(where, `flyttad_till pekar på ${s.flyttad_till} som inte finns`);
+      else if (s.flyttad_till !== 'start' && !bySlug.get(s.flyttad_till).published)
+        err(where, `flyttad_till pekar på ${s.flyttad_till} som inte är publicerad, QR-koden skulle leda till en tom sida`);
       if (bySlug.has(s.slug)) warn(where, 'platsen finns kvar men är markerad som flyttad, flytten används');
       moved.push(s);
     } else if (!bySlug.has(s.slug)) {

@@ -33,7 +33,9 @@ export async function qrSvg(text) {
 export async function signsPage(ctx, places) {
   const { config, qrBase } = ctx;
   const preview = ctx.mode.preview;
-  const others = config.languages.filter((l) => l !== config.primaryLanguage);
+  const signLangs = config.signLanguages || config.languages;
+  const others = signLangs.filter((l) => l !== config.primaryLanguage);
+  const allCodes = config.languages.length > signLangs.length ? config.languages.map((l) => l.toUpperCase()).join(' · ') : '';
   const signs = [];
   for (const p of places) {
     const svg = await qrSvg(qrUrl(qrBase, p.slug));
@@ -42,11 +44,11 @@ export async function signsPage(ctx, places) {
 ${stamp ? `<p class="sign-stamp">${stamp}</p>` : ''}
 <p class="sign-n">${p.number}</p>
 <h2 class="sign-title" lang="${config.primaryLanguage}">${esc(p.langs[config.primaryLanguage].titel)}</h2>
-<ul class="sign-titles" role="list">${others.map((l) => `<li lang="${l}">${esc(p.langs[l].titel)}</li>`).join('')}</ul>
+<ul class="sign-titles" role="list">${others.map((l) => `<li lang="${ui[l]?.htmlLang || l}">${esc(p.langs[l].titel)}</li>`).join('')}</ul>
 <div class="sign-qr">${svg}</div>
-<ul class="sign-scan" role="list">${config.languages.map((l) => `<li lang="${l}">${ui[l].scan}</li>`).join('')}</ul>
+<ul class="sign-scan" role="list">${signLangs.map((l) => `<li lang="${ui[l]?.htmlLang || l}">${ui[l].scan}</li>`).join('')}</ul>
 <p class="sign-url">${esc(displayUrl(qrBase, p.slug))}</p>
-<p class="sign-org">${esc(config.organisation.name)}</p>
+<div class="sign-org"><span>${esc(config.organisation.name)}</span>${allCodes ? `<span class="sign-langs" aria-label="Språk">${allCodes}</span>` : ''}</div>
 </article>`);
   }
 

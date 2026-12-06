@@ -2,7 +2,7 @@
 titel: Skriva en text
 flik: Skriva
 ingress: En bra text på en skylt är kort och handlar om det besökaren ser framför sig just nu.
-uppdaterad: 2026-10-20
+uppdaterad: 2026-12-06
 ---
 
 ## Så här gör du
@@ -35,6 +35,6 @@ uppdaterad: 2026-10-20
 - Skriv en mening om vad bilden visar. Den läses upp för den som inte ser.
 - Claude krymper bilden så att sidan laddar snabbt och tar bort mobilens platsuppgifter ur filen.
 
-## Engelska och tyska
+## Övriga språk
 
-Du skriver bara på svenska. Claude översätter texten till engelska och tyska, och besökarens telefon väljer språket själv. Kan du engelska eller tyska bra får du gärna läsa översättningen i förhandsvisningen och kommentera på kortet. Se *Allt börjar på svenska* på [Så jobbar vi](../).
+Du skriver bara på svenska. Claude översätter texten till engelska, tyska, nederländska, norska, danska, franska och kinesiska, och besökarens telefon väljer språket själv. Du behöver inte granska översättningarna, men säg gärna till på kortet om du ser något som låter fel. Se *Allt börjar på svenska* på [Så jobbar vi](../).

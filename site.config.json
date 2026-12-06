@@ -1,15 +1,12 @@
 {
   "siteUrl": "https://info.arterasen.se/",
-  "languages": ["sv", "en", "de"],
+  "languages": ["sv", "en", "de", "nl", "no", "da", "fr", "zh"],
+  "signLanguages": ["sv", "en", "de"],
   "primaryLanguage": "sv",
   "fallbackLanguage": "en",
   "languageAliases": {
-    "nb": "sv",
-    "nn": "sv",
-    "no": "sv",
-    "da": "sv",
-    "fi": "sv",
-    "nl": "en"
+    "nb": "no",
+    "nn": "no"
   },
   "productionBranch": "main",
   "cloudflareProject": "arterasen-info",

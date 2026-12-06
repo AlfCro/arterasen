@@ -17,7 +17,7 @@ Ett beslut som ändrar något i en delplans **Beslut** ska stämmas av med Alf i
 
 ## Projektet i korthet
 
-QR-skyltar på Ärteråsens fäbod (Ore, Rättviks kommun). Varje skylt leder till en kort text om platsen på svenska, engelska och tyska. Texterna skrivs av lågtekniska volontärer i Ärteråsens Kulturförening. De skriver texten och bifogar foton på ett kort på en Trello-tavla, där arbetet också följs. Agenten gör sidor av materialet, översätter, lägger upp förhandsvisningar och publicerar när föreningen har godkänt.
+QR-skyltar på Ärteråsens fäbod (Ore, Rättviks kommun). Varje skylt leder till en kort text om platsen på åtta språk: svenska, engelska, tyska, nederländska, norska, danska, franska och förenklad kinesiska. Texterna skrivs av lågtekniska volontärer i Ärteråsens Kulturförening. De skriver texten och bifogar foton på ett kort på en Trello-tavla, där arbetet också följs. Agenten gör sidor av materialet, översätter, lägger upp förhandsvisningar och publicerar när föreningen har godkänt.
 
 - Publik sajt: `https://info.arterasen.se/` (Cloudflare Pages-projektet `arterasen-info`, bygger `main` med `npm run build:cf`)
 - Utkast: `https://utkast.arterasen.se/` (Pages-projektet `arterasen-utkast`, bygger `main` med `npm run build:preview`, utkast synliga, `noindex`). Det är granskningsversionen som `intern.granskningUrl` pekar på.
@@ -47,7 +47,7 @@ Kör `npm run verify` efter varje ändring i `src/` och titta på skärmdumparna
 
 | Sökväg | Innehåll |
 | --- | --- |
-| `content/platser/<slug>/{sv,en,de}.md` | En plats. `sv.md` är huvudfilen med nummer, bild och källor. |
+| `content/platser/<slug>/<språk>.md` | En plats på alla språk i `site.config.json` (`sv`, `en`, `de`, `nl`, `no`, `da`, `fr`, `zh`). `sv.md` är huvudfilen med nummer, bild och källor. |
 | `content/start/` | Startsidans text per språk |
 | `content/_mall/` | Mall som `npm run ny` kopierar |
 | `content/tryckta-skyltar.json` | Skyltar som sitter uppe. Raderna tas aldrig bort. |
@@ -86,23 +86,23 @@ Kör `npm run verify` efter varje ändring i `src/` och titta på skärmdumparna
 - **Källor syns för alla** på sidan sedan 2026-10-20 (Alf). Länken till Trello-kortet visas bara i förhandsvisningen. Skriv därför aldrig en privatperson som källa utan att hen vill stå med.
 - **Kartans lägen är inte fakta** förrän föreningen har pekat ut dem. Skriv dem i `content/karta/lagen.json`, inte i `sv.md`, och låt `"exempel"` vara `true` tills alla är utpekade. Föreningen skickar dem som rader, `320.144 nr 3 Ristningarna`, där 320 är x och 144 är y i bildpunkter på `bas.svg`.
 - **Hänvisa till en annan plats med länk**, `[Ristningarna](../ristningarna/)`, aldrig med nummer. Numren ändras, och omnumrering kräver inget godkännande (Alf 2026-10-20). Se [docs/arbetsflode.md](docs/arbetsflode.md).
-- **Översättningar** har samma fakta i samma ordning som `sv.md`, på naturlig engelska och tyska. Använd ordlistan nedan.
+- **Översättningar** har samma fakta i samma ordning som `sv.md`, på naturlig engelska, tyska, nederländska, norska (bokmål), danska, franska och förenklad kinesiska. Använd ordlistan nedan. Föreningen behöver inte korrläsa översättningarna (beslut av Alf 2026-12-06): det är den svenska texten som godkänns.
 
 ### Ordlista
 
-| Svenska | Engelska | Tyska |
-| --- | --- | --- |
-| fäbod | summer farm | Sommeralm, Alm |
-| vall | meadow | Almwiese, Weide |
-| eldhus | fire house | Feuerhaus |
-| fäbodkulla | dairymaid | Sennerin |
-| messmör | messmör, a sweet whey butter | Messmör, eine süßliche Molkenbutter |
-| mjölkstuga | milk house | Milchhütte |
-| bomärke | farm mark | Hausmarke |
-| ristning | carving | Ritzung |
-| fjällko | Swedish mountain cattle (fjällko) | Fjällrind |
-| plats (på skylt) | stop | Station |
-| Ärteråsens Kulturförening | översätts inte | wird nicht übersetzt |
+| Svenska | Engelska (`en`) | Tyska (`de`) | Nederländska (`nl`) | Norska (`no`) | Danska (`da`) | Franska (`fr`) | Kinesiska (`zh`) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| fäbod | summer farm | Sommeralm, Alm | zomerboerderij | seter | sæter | alpage | 夏季牧场 |
+| vall | meadow | Almwiese, Weide | weide | setervoll | sætereng, eng | prairie | 牧场草地 |
+| eldhus | fire house | Feuerhaus | vuurhuis | ildhus | ildhus | maison du feu | 火屋 |
+| fäbodkulla | dairymaid | Sennerin | melkmeid (fäbodkulla) | budeie | sæterpige | bergère (fäbodkulla) | 牧场女工（fäbodkulla） |
+| messmör | messmör, a sweet whey butter | Messmör, eine süßliche Molkenbutter | messmör, een zoetige weiboter | prim (messmör) | messmör, en sødlig valdesmør | messmör, un beurre de lactosérum sucré | 乳清黄油（messmör） |
+| mjölkstuga / mjölkbod | milk house | Milchhütte | melkschuur | melkebod | mælkebod | laiterie | 贮奶屋 |
+| bomärke | farm mark | Hausmarke | huismerk | bumerke | bomærke | marque de ferme | 家徽记号（bomärke） |
+| ristning | carving | Ritzung | inkerving | innskrift / rissing | indskæring | gravure | 刻痕 / 木刻 |
+| fjällko | Swedish mountain cattle (fjällko) | Fjällrind | Zweedse bergkoe (fjällko) | svensk fjellku (fjällko) | svensk fjeldko (fjällko) | vache des montagnes suédoise (fjällko) | 瑞典山地牛（fjällko） |
+| plats (på skylt) | stop | Station | plek | sted | sted | étape | 站点 |
+| Ärteråsens Kulturförening | översätts inte | wird nicht übersetzt | niet vertalen | oversettes ikke | oversættes ikke | ne pas traduire | 不翻译 |
 
 ### Kod
 
