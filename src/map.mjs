@@ -24,12 +24,13 @@ const A4 = { w: 210, h: 297 };
 
 export function loadMap() {
   const basFile = path.join(DIR, 'bas.svg');
-  if (!fs.existsSync(basFile)) return null;
+  const lagenFile = path.join(DIR, 'lagen.json');
+  if (!fs.existsSync(basFile) || !fs.existsSync(lagenFile)) return null;
   const svg = fs.readFileSync(basFile, 'utf8');
   const [, vw, vh] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
   const pxPerM = Number(svg.match(/data-px-per-m="([\d.]+)"/)?.[1] || 0);
   const inner = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-  const lagen = JSON.parse(fs.readFileSync(path.join(DIR, 'lagen.json'), 'utf8'));
+  const lagen = JSON.parse(fs.readFileSync(lagenFile, 'utf8'));
   return { vw, vh, pxPerM, inner, example: lagen.exempel !== false, positions: lagen.lagen || {}, labels: lagen.etiketter || [] };
 }
 
@@ -108,22 +109,18 @@ function stamp(map) {
 }
 
 function sheetHeader(ctx) {
-  const langs = ctx.config.languages;
+  const signLangs = ctx.config.signLanguages || ctx.config.languages;
+  const primary = ctx.config.primaryLanguage;
+  const allCodes = ctx.config.languages.length > signLangs.length ? ctx.config.languages.map((l) => l.toUpperCase()).join(' · ') : '';
   return `<header class="map-head">
-<h2>${esc(ui.sv.siteTitle)}</h2>
-<ul class="map-langs" role="list">${langs.map((l) => `<li lang="${l}">${esc(ui[l].scan)}</li>`).join('')}</ul>
+<h2>${esc(ui[primary].siteTitle)}</h2>
+<ul class="map-langs" role="list">${signLangs.map((l) => `<li lang="${ui[l]?.htmlLang || l}">${esc(ui[l].scan)}</li>`).join('')}${allCodes ? `<li class="map-langs-all">${allCodes}</li>` : ''}</ul>
 </header>`;
 }
 
 function credit(ctx) {
   return `<p class="map-credit">Kartan är ritad efter Lars Bägerfeldt, <i>Historisk vandring runt Ärteråsens fäbod</i> (2025), s. 51. ${esc(ctx.config.organisation.name)}.</p>`;
 }
-
-const START_TEXT = {
-  sv: 'Skanna den här först, där du har täckning. Då sparas alla platser i telefonen.',
-  en: 'Scan this one first, where you have coverage. Every stop is then saved on your phone.',
-  de: 'Scannen Sie diesen Code zuerst, wo Sie Empfang haben. Dann sind alle Stationen auf dem Telefon gespeichert.',
-};
 
 // Layout 1: everything on one sheet.
 async function sheetOne(ctx, map, places) {
@@ -150,13 +147,15 @@ async function sheetOne(ctx, map, places) {
   const markers = [];
   const tiles = [];
   const pos = (x, y, w, h) => `left:${x}mm;top:${y}mm;width:${w}mm;height:${h}mm`;
+  const primary = ctx.config.primaryLanguage;
+  const signLangs = ctx.config.signLanguages || ctx.config.languages;
   for (const [pi, si] of assignment) {
     const { p, at } = placed[pi];
     const s = slots[si];
     lines.push(`<path d="M${at[0].toFixed(2)} ${at[1].toFixed(2)} L${s.anchor[0].toFixed(2)} ${s.anchor[1].toFixed(2)}"/>`);
     markers.push(marker(p.number, at, 2.4));
     tiles.push(`<div class="map-tile" style="${pos(s.x, s.y, tile.w, tile.h - 1.5)}">
-<p class="map-tile-head"><span class="map-tile-n">${p.number}</span> <span lang="sv">${esc(p.langs.sv.titel)}</span></p>
+<p class="map-tile-head"><span class="map-tile-n">${p.number}</span> <span lang="${primary}">${esc(p.langs[primary].titel)}</span></p>
 <div class="map-tile-qr">${await qrSvg(qrUrl(ctx.qrBase, p.slug))}</div>
 </div>`);
   }
@@ -165,8 +164,8 @@ async function sheetOne(ctx, map, places) {
   const start = `<div class="map-start" style="${pos(box.x, startY, box.w, 46)}">
 <div class="map-start-qr">${await qrSvg(ctx.qrBase)}</div>
 <div class="map-start-text">
-<p class="map-start-title">${ctx.config.languages.map((l) => `<span lang="${l}">${esc(ui[l].allPlaces)}</span>`).join(' · ')}</p>
-${ctx.config.languages.map((l) => `<p lang="${l}">${esc(START_TEXT[l])}</p>`).join('\n')}
+<p class="map-start-title">${signLangs.map((l) => `<span lang="${ui[l]?.htmlLang || l}">${esc(ui[l].allPlaces)}</span>`).join(' · ')}</p>
+${signLangs.map((l) => `<p lang="${ui[l]?.htmlLang || l}">${esc(ui[l].startScan)}</p>`).join('\n')}
 </div>
 </div>`;
 
@@ -190,6 +189,9 @@ ${credit(ctx)}
 async function sheetsTwo(ctx, map, places) {
   const box = { x: 10, y: 31, w: 190 };
   box.h = (box.w * map.vh) / map.vw;
+  const primary = ctx.config.primaryLanguage;
+  const signLangs = ctx.config.signLanguages || ctx.config.languages;
+  const others = signLangs.filter((l) => l !== primary);
   const placed = places.filter((p) => map.positions[p.slug]);
   const front = `<section class="map-sheet map-front" aria-label="Uppslag 2, framsida: kartan">
 ${stamp(map)}
@@ -200,22 +202,21 @@ ${labels(map, box, 3.2)}
 ${placed.map((p) => marker(p.number, toMm(map, box, map.positions[p.slug]), 3.4)).join('')}
 ${scaleBar(map, box, 12, box.y + box.h + 6)}
 </svg>
-<ol class="map-list" role="list">${places.map((p) => `<li><span class="map-list-n">${p.number}</span> ${esc(p.langs.sv.titel)}</li>`).join('')}</ol>
+<ol class="map-list" role="list">${places.map((p) => `<li><span class="map-list-n">${p.number}</span> ${esc(p.langs[primary].titel)}</li>`).join('')}</ol>
 ${credit(ctx)}
 </section>`;
 
   const cells = [];
   cells.push(`<div class="map-cell map-cell-start">
 <div class="map-cell-qr">${await qrSvg(ctx.qrBase)}</div>
-<p class="map-cell-title">${ctx.config.languages.map((l) => `<span lang="${l}">${esc(ui[l].allPlaces)}</span>`).join(' · ')}</p>
-<p class="map-cell-small" lang="sv">${esc(START_TEXT.sv)}</p>
+<p class="map-cell-title">${signLangs.map((l) => `<span lang="${ui[l]?.htmlLang || l}">${esc(ui[l].allPlaces)}</span>`).join(' · ')}</p>
+<p class="map-cell-small" lang="${primary}">${esc(ui[primary].startScan)}</p>
 </div>`);
   for (const p of places) {
-    const others = ctx.config.languages.filter((l) => l !== 'sv');
     cells.push(`<div class="map-cell">
 <p class="map-cell-n">${p.number}</p>
-<p class="map-cell-title" lang="sv">${esc(p.langs.sv.titel)}</p>
-<p class="map-cell-small">${others.map((l) => `<span lang="${l}">${esc(p.langs[l].titel)}</span>`).join('<br>')}</p>
+<p class="map-cell-title" lang="${primary}">${esc(p.langs[primary].titel)}</p>
+<p class="map-cell-small">${others.map((l) => `<span lang="${ui[l]?.htmlLang || l}">${esc(p.langs[l].titel)}</span>`).join('<br>')}</p>
 <div class="map-cell-qr">${await qrSvg(qrUrl(ctx.qrBase, p.slug))}</div>
 </div>`);
   }

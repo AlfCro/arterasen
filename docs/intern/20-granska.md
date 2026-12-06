@@ -2,12 +2,12 @@
 titel: Granska och godkänna
 flik: Granska
 ingress: Innan något syns för besökarna ska någon i föreningen ha läst det och sagt ja.
-uppdaterad: 2026-10-20
+uppdaterad: 2026-12-06
 ---
 
 ## När ett kort ligger i Granska
 
-1. Öppna kortet på {{trello}}. Claude har skrivit en kommentar med länkar till förhandsvisningen på svenska, engelska och tyska, och vad som har ändrats jämfört med texten på kortet.
+1. Öppna kortet på {{trello}}. Claude har skrivit en kommentar med länk till förhandsvisningen på svenska (övriga språk finns i språkmenyn högst upp) och vad som har ändrats jämfört med texten på kortet.
 2. Öppna länken i mobilen. Det är så besökarna kommer att se sidan. Överst står det att det är en förhandsvisning.
 3. Läs texten och faktarutan. Stämmer uppgifterna? Är något otydligt?
 4. Längst ner på sidan står källorna. Kolla gärna en eller två.

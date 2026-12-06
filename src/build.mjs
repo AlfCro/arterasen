@@ -59,12 +59,14 @@ export async function build({ preview = false, outDir = path.join(ROOT, 'dist'),
   // Assets: fonts, css, js, icon. Hashed names so they can be cached forever.
   const fontFaces = [];
   const preload = [];
+  const fontFiles = [];
   for (const f of FONTS) {
     const buf = fs.readFileSync(path.join(ROOT, 'node_modules', f.file));
     const rel = writeAsset(outDir, path.basename(f.file, '.woff2'), 'woff2', buf);
     fontFaces.push(
       `@font-face{font-family:"${f.family}";font-style:${f.style};font-weight:${f.weight};font-display:swap;src:url(${path.basename(rel)}) format("woff2")${f.range ? `;unicode-range:${f.range}` : ''}}`,
     );
+    fontFiles.push(rel);
     if (f.preload) preload.push(rel);
   }
   const css = fontFaces.join('\n') + '\n' + fs.readFileSync(path.join(ROOT, 'src', 'style.css'), 'utf8');
@@ -73,6 +75,7 @@ export async function build({ preview = false, outDir = path.join(ROOT, 'dist'),
     js: writeAsset(outDir, 'app', 'js', fs.readFileSync(path.join(ROOT, 'src', 'app.js'))),
     icon: writeAsset(outDir, 'icon', 'svg', fs.readFileSync(path.join(ROOT, 'src', 'icon.svg'))),
     point: writeAsset(outDir, 'map-point', 'js', fs.readFileSync(path.join(ROOT, 'src', 'map-point.js'))),
+    fonts: fontFiles,
     preload,
   };
 
@@ -89,9 +92,13 @@ export async function build({ preview = false, outDir = path.join(ROOT, 'dist'),
   };
 
   const pages = [];
+  const cacheHash = crypto.createHash('sha256').update(css).update(assets.js).update(assets.icon);
   const add = (rel, html, precache = true) => {
     write(outDir, rel, html);
-    if (precache) pages.push(rel.replace(/index\.html$/, ''));
+    if (precache) {
+      pages.push(rel.replace(/index\.html$/, ''));
+      cacheHash.update(rel).update('\0').update(html);
+    }
   };
 
   // Language-neutral entry points: the site root and every QR address.
@@ -127,16 +134,24 @@ export async function build({ preview = false, outDir = path.join(ROOT, 'dist'),
 
   // Images
   for (const p of visible) {
-    for (const img of [p.image, ...(p.extraImages || [])].filter(Boolean)) write(outDir, `bilder/${img.name}`, fs.readFileSync(img.file));
+    for (const img of [p.image, ...(p.extraImages || [])].filter(Boolean)) {
+      const buf = fs.readFileSync(img.file);
+      write(outDir, `bilder/${img.name}`, buf);
+      // Image names are not content-hashed and the service worker serves them cache-first,
+      // so a replaced photo must change the cache version or returning visitors keep the old one.
+      cacheHash.update(`bilder/${img.name}`).update('\0').update(buf);
+    }
   }
 
   // Service worker (production only): keeps every page readable offline after the first visit.
   if (!preview) {
-    const precache = ['./', ...pages.filter((p) => p !== ''), assets.css, assets.js, assets.icon, ...preload];
-    const version = hash(JSON.stringify(precache) + css + Date.now());
+    const critical = ['./', assets.css, assets.js, assets.icon, ...assets.fonts];
+    const precache = pages.filter((p) => p !== '');
+    const version = cacheHash.digest('hex').slice(0, 10);
     const sw = fs
       .readFileSync(path.join(ROOT, 'src', 'sw.js'), 'utf8')
       .replace('__CACHE__', `arterasen-${version}`)
+      .replace('__CRITICAL__', JSON.stringify([...new Set(critical)]))
       .replace('__PRECACHE__', JSON.stringify([...new Set(precache)]));
     write(outDir, 'sw.js', sw);
   }

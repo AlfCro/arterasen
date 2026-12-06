@@ -50,9 +50,14 @@ fs.watch(path.join(ROOT, 'site.config.json'), () => {
 
 http
   .createServer((req, res) => {
-    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = path.join(OUT, url);
-    if (!file.startsWith(OUT)) return res.writeHead(403).end();
+    let url;
+    try {
+      url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    } catch {
+      return res.writeHead(400).end('Bad request');
+    }
+    let file = path.resolve(OUT, '.' + url);
+    if (file !== OUT && !file.startsWith(OUT + path.sep)) return res.writeHead(403).end();
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
       if (!url.endsWith('/')) return res.writeHead(301, { Location: url + '/' }).end();
       file = path.join(file, 'index.html');

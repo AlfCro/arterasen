@@ -1,10 +1,10 @@
 # Arbetsplan
 
-Senast uppdaterad: 2026-10-21 10:45
+Senast uppdaterad: 2026-12-06 13:55
 
 ## Mål
 
-Till säsongen 2027 har de viktigaste platserna på Ärteråsens fäbod en skylt med QR-kod som öppnar en kort text på svenska, engelska och tyska. Texterna kommer från föreningens volontärer och är godkända av föreningen innan de publiceras.
+Till säsongen 2027 har de viktigaste platserna på Ärteråsens fäbod en skylt med QR-kod som öppnar en kort text på besökarens språk (svenska, engelska, tyska, nederländska, norska, danska, franska och förenklad kinesiska). Texterna kommer från föreningens volontärer och är godkända av föreningen innan de publiceras.
 
 Föreningen har fått pengar från Vindkraftsfonden till bland annat informationsblad med QR-koder, planerade till 2027 ([arterasen.se](https://www.arterasen.se/)). Det här projektet är den digitala delen av det.
 
@@ -12,7 +12,7 @@ Föreningen har fått pengar från Vindkraftsfonden till bland annat information
 
 | Nr | Initiativ | Delplan | Status | Nästa steg | Vem |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Sajt och design | [plans/01-sajt.md](plans/01-sajt.md) | Grundbygge mergat | Testa på telefoner på `utkast.arterasen.se` | Alf, föreningen |
+| 1 | Sajt och design | [plans/01-sajt.md](plans/01-sajt.md) | Åtta språk och robustare offline-stöd på gren `claude/fler-sprak` | Granska PR för fler språk och testa på telefoner på `utkast.arterasen.se` | Alf, föreningen |
 | 2 | Hosting och domän | [plans/02-hosting.md](plans/02-hosting.md) | Pågår | Mejl på arterasen.se med Cloudflare Email Routing (domänen saknar MX). Domänen till föreningen och en adress som styrelsen delar (beslutat av föreningen 2026-10-19). Kvar sedan förut: domänerna *Active*, GitHub-appens åtkomst, regel för `main`, fler administratörer. | Alf, föreningen |
 | 3 | Innehållsflöde och kommunikation | [plans/03-innehallsflode.md](plans/03-innehallsflode.md) | Pågår | Tavlan [QR-skyltar](https://trello.com/b/yhacWi40/qr-skyltar) har ett kort per plats och förslag sedan 2026-10-20. Nästa: välj hur foton kommer från korten till repot, sedan bjuda in volontärerna. Ta ställning till två läsare per text. | Alf |
 | 4 | Platser och texter | [plans/04-innehall.md](plans/04-innehall.md) | Nio utkast i *Granska* på Trello, förslagen och föreningens platser i *Idéer och frågor*, numren inte bestämda | Föreningen läser korten i *Granska*, svarar på frågorna där och skriver ordningen på kortet *Platslistan och numreringen*. Omnumrering kräver inget godkännande. Kvar i fakta: 1953 eller 1954, och vilka källor som rinner. | Föreningen, Alf |
@@ -77,6 +77,7 @@ Det som står still tills någon gör något. Hela listan med detaljer finns i d
 
 En rapport per arbetspass, nyast först. Mall: [rapporter/_mall.md](rapporter/_mall.md).
 
+- 2026-12-06 [Fler språk och kodgranskning](rapporter/2026-12-06-fler-sprak-och-kodgranskning.md): fem nya språk (`nl`, `no`, `da`, `fr`, `zh`) på hela sajten och i alla nio utkast, `signLanguages` + språkrad på skyltar och karta, kompakt språkmeny utan JS, buggfixar i `content.mjs`, `sw.js`, `build.mjs` och `dev.mjs`
 - 2026-10-21 [Peka på kartan](rapporter/2026-10-21-peka-pa-kartan.md): fliken `/intern/karta/peka/` där föreningen trycker på kartan, skriver etikett och nummer och får en rad som `320.144 nr 3 Ristningarna` att klistra in på Trello, etiketter för sådant utan QR-kod, kontroll av lägena
 - 2026-10-20 [Kartutkast](rapporter/2026-10-20-kartutkast.md): löst utkast till en karta med QR-koder på `/intern/karta/`, underlaget omritat ur Bägerfeldts karta, två uppslag i A4, påhittade lägen, frågor till föreningen på Trello
 - 2026-10-20 [Alla platser på tavlan](rapporter/2026-10-20-platser-pa-tavlan.md): ett kort per utkast i *Granska* och per förslag i *Idéer och frågor*, källorna på den publika sajten, omnumrering utan godkännande, laminerade A5 med karta i stället för skyltar (inte bestämt)

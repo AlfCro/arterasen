@@ -1,6 +1,6 @@
 # Ärteråsen QR-information
 
-QR-skyltar för besökare på Ärteråsens fäbod i Ore, Rättviks kommun. Varje skylt leder till en kort text om platsen på svenska, engelska eller tyska, beroende på besökarens telefon. Sajten byggs för Ärteråsens Kulturförening och ska vara på plats till säsongen 2027.
+QR-skyltar för besökare på Ärteråsens fäbod i Ore, Rättviks kommun. Varje skylt leder till en kort text om platsen på besökarens språk (svenska, engelska, tyska, nederländska, norska, danska, franska och förenklad kinesiska), beroende på besökarens telefon. Sajten byggs för Ärteråsens Kulturförening och ska vara på plats till säsongen 2027.
 
 Repot är publikt. Allt här, även utkast och underlag, syns för alla.
 
@@ -14,10 +14,11 @@ Repot är publikt. Allt här, även utkast och underlag, syns för alla.
 
 ## Läget just nu
 
-Senast uppdaterad: 2026-10-21
+Senast uppdaterad: 2026-12-06
 
 - **Sajten** ligger på nätet sedan 2026-10-18: `info.arterasen.se` och `utkast.arterasen.se`, två Cloudflare Pages-projekt som bygger `main`. DNS för arterasen.se ligger i ett Cloudflare-konto som Alf har skapat och där föreningen får egna administratörer. Huvudsajten hos N.nu ligger kvar. Domänen förnyas automatiskt hos Name ISP.
-- **Texterna:** nio platser finns som utkast på tre språk: Fäbodvallen, Eldhusen, Ristningarna, Källorna och Fjällkorna, och sedan 2026-10-19 Boden med figurristningarna, Mjölkboden och svalen, Kartan från 1827 och Fäbodstigen. Ingen är godkänd av föreningen. Föreningen har avgjort de flesta motsägelserna mellan källorna (2026-10-19), och utkasten följer svaren sedan 2026-10-19. Kvar: när bruket upphörde och vilka källor som rinner.
+- **Åtta språk** sedan 2026-12-06: svenska, engelska, tyska, nederländska, norska, danska, franska och förenklad kinesiska. På de tryckta A5-skyltarna och kartutkastet visas svenska, engelska och tyska med full titel samt en kompakt språkrad (`SV · EN · DE · NL · NO · DA · FR · ZH`), medan QR-koden styr automatiskt till telefonens språk. Språkvalet i sidhuvudet ligger i en kompakt meny utan JavaScript. Föreningen behöver inte korrläsa översättningarna.
+- **Texterna:** nio platser finns som utkast på åtta språk: Fäbodvallen, Eldhusen, Ristningarna, Källorna och Fjällkorna, och sedan 2026-10-19 Boden med figurristningarna, Mjölkboden och svalen, Kartan från 1827 och Fäbodstigen. Ingen är godkänd av föreningen. Föreningen har avgjort de flesta motsägelserna mellan källorna (2026-10-19), och utkasten följer svaren sedan 2026-10-19. Kvar: när bruket upphörde och vilka källor som rinner.
 - **Fritt material används direkt i utkasten** sedan 2026-10-18: bilder och uppgifter med fri licens eller fria villkor väntar inte på svar. Sedan 2026-10-19 har fyra av fem platser museibilder, upp till fyra extra bilder per plats och fler faktarader. Källorna saknar fortfarande bild. Ristningarna, Eldhusen och Fjällkorna bygger också på Lars Bägerfeldts skrifter. Upphovspersonen kontaktas parallellt, och för en privatperson ska det vara gjort innan platsen godkänns.
 - **Licens** sedan 2026-10-18: MIT för koden och CC BY 4.0 för texterna, se [LICENSER.md](LICENSER.md).
 - **Underlaget** om fäboden är samlat i [docs/fakta.md](docs/fakta.md), [docs/kallor.md](docs/kallor.md) och [docs/bilder.md](docs/bilder.md). Fria museibilder och Lars Bägerfeldts skrifter ligger i [material/](material/).
@@ -53,7 +54,7 @@ Allt innehåll ligger som Markdown i `content/`. En liten Node-generator i `src/
 
 | Sökväg | Vad |
 | --- | --- |
-| `content/` | Texterna: en mapp per plats i `content/platser/` med `sv.md`, `en.md` och `de.md`, startsidan, mallen, [listan över uppsatta skyltar](content/tryckta-skyltar.json) och kartutkastets underlag och lägen i `content/karta/` |
+| `content/` | Texterna: en mapp per plats i `content/platser/` med en Markdown-fil per språk i `site.config.json`, startsidan, mallen, [listan över uppsatta skyltar](content/tryckta-skyltar.json) och kartutkastets underlag och lägen i `content/karta/` |
 | `docs/` | Faktaunderlag, källor och bilder om fäboden, agentens arbetsflöde, kortmallen för Trello, `docs/intern/` som blir `/intern/` på sajten, och underlag till föreningen i [docs/underlag/](docs/underlag/) |
 | `material/` | Kopior av fria bilder och skrifter, med licens per fil i [material/hamta.json](material/hamta.json). Syns på GitHub. En bild som ska visas på sajten krymps först till `content/` med `npm run bild`. Se [material/LASMIG.md](material/LASMIG.md). |
 | `plans/` | En delplan per initiativ: mål, beslut, att göra, öppna frågor och logg |
@@ -102,7 +103,7 @@ npm run ny -- karles-lada "Karles lada"
 npm run bild -- ~/Bilder/lada.jpg karles-lada
 ```
 
-Fyll i `content/platser/karles-lada/{sv,en,de}.md`. Platsen syns bara i förhandsvisningar tills `status: klar` står i alla tre filerna. Normalt sköter Claude detta utifrån Trello-korten, se [docs/arbetsflode.md](docs/arbetsflode.md).
+Fyll i språkfilerna i `content/platser/karles-lada/` (huvudfilen `sv.md` och övriga språk i `site.config.json`). Platsen syns bara i förhandsvisningar tills `status: klar` står i alla språkfiler. Normalt sköter Claude detta utifrån Trello-korten, se [docs/arbetsflode.md](docs/arbetsflode.md).
 
 ## GitHub Actions
 

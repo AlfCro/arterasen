@@ -2,7 +2,7 @@
 
 Status: Grundbygge klart, väntar på granskning
 Ansvarig: Alf (granskning), Claude (bygge)
-Senast uppdaterad: 2026-10-20
+Senast uppdaterad: 2026-12-06
 
 ## Mål
 
@@ -23,6 +23,8 @@ En lätt, statisk sajt som öppnas från en QR-kod på fäboden och visar platse
 
 - 2026-10-17: **Omfattning:** statisk sajt med en sida per plats plus utskrivbara QR-skyltar (Alf).
 - 2026-10-17: **Språk:** svenska, engelska och tyska (Alf). Fler språk kan läggas till, se öppna frågor.
+- 2026-12-06: **Åtta språk på webben** (Alf): `sv`, `en`, `de`, `nl`, `no` (bokmål, alias från `nb`/`nn`), `da`, `fr`, `zh` (förenklad kinesiska, `zh-Hans`). Finska tas bort ur `languageAliases` så finskspråkiga får engelska medan finlandssvenskar (`sv-FI`) får svenska. Kinesiska använder systemets lokala CJK-typsnitt (0 byte nedladdning). Föreningen behöver inte korrläsa översättningarna.
+- 2026-12-06: **Skyltar, karta och språkmeny med åtta språk** (Alf): `signLanguages` i `site.config.json` styr vilka språk som skrivs ut med full titel och skanningsuppmaning på A5-skylten och A4-kartan (`sv`, `en`, `de`), medan övriga visas som kompakt språkrad (`SV · EN · DE · NL · NO · DA · FR · ZH`). På webben samlas språkvalet i en JS-fri `<details>`-meny i sidhuvudet när antalet språk överstiger tre.
 - 2026-10-17: **Egen liten generator i Node** i stället för Astro, Eleventy eller liknande. Få beroenden, lätt att förstå för nästa person, inget ramverk att uppgradera.
 - 2026-10-17: **Adress per skylt:** `https://info.arterasen.se/<slug>/`. QR-koden innehåller avslutande snedstreck så att ingen omdirigering behövs på svag täckning. Språksidor ligger på `/<sv|en|de>/<slug>/`.
 - 2026-10-17: **Språkval:** sparat val, annars telefonens språk. Norska, danska och finska telefoner får svenska, nederländska och okända språk får engelska (`languageAliases` och `fallbackLanguage` i `site.config.json`).
@@ -43,7 +45,7 @@ En lätt, statisk sajt som öppnas från en QR-kod på fäboden och visar platse
 ## Öppna frågor
 
 - Ska startsidan ha en enkel karta över skyltarna? Kräver en karta eller ritning över fäboden att utgå från.
-- Fler språk, till exempel nederländska? Tekniskt enkelt, kostar en översättning per plats.
+- ~~Fler språk, till exempel nederländska? Tekniskt enkelt, kostar en översättning per plats.~~ Beslutat 2026-12-06: åtta språk (`sv`, `en`, `de`, `nl`, `no`, `da`, `fr`, `zh`).
 
 ## Logg
 
@@ -52,3 +54,4 @@ En lätt, statisk sajt som öppnas från en QR-kod på fäboden och visar platse
 - 2026-10-19: `fler_bilder`, bredd och höjd på bilderna, och en kontroll i `npm run verify` att alla bilder laddas. Testet av språkval väntar nu in sidbytet, det föll ibland på tyngre sidor (Claude).
 - 2026-10-19: Föreningen vill ha besöksstatistik utan kakor (D5) (Claude).
 - 2026-10-20: Källorna visas på den publika sajten utom länkar till Trello. Kontroll av länkar mellan platser (Alf, Claude).
+- 2026-12-06: Kodgranskning och utökning till åtta språk (`nl`, `no`, `da`, `fr`, `zh`), `signLanguages` på skyltar/karta, kompakt JS-fri språkmeny, CJK-ordräkning och systemfonter, explicit `ccDeed`, deterministisk SW-cache med `allSettled`-batchning samt valideringsfixar i `content.mjs` och `dev.mjs` (Alf, Antigravity).

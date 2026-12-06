@@ -1,7 +1,7 @@
 {
   "name": "arterasen",
   "version": "1.0.0",
-  "description": "QR-information för besökare på Ärteråsens fäbod: statisk sajt på svenska, engelska och tyska, plus utskrivbara skyltar.",
+  "description": "QR-information för besökare på Ärteråsens fäbod: statisk sajt på åtta språk, plus utskrivbara skyltar.",
   "private": true,
   "type": "module",
   "license": "MIT",
