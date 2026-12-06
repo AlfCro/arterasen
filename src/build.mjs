@@ -134,7 +134,13 @@ export async function build({ preview = false, outDir = path.join(ROOT, 'dist'),
 
   // Images
   for (const p of visible) {
-    for (const img of [p.image, ...(p.extraImages || [])].filter(Boolean)) write(outDir, `bilder/${img.name}`, fs.readFileSync(img.file));
+    for (const img of [p.image, ...(p.extraImages || [])].filter(Boolean)) {
+      const buf = fs.readFileSync(img.file);
+      write(outDir, `bilder/${img.name}`, buf);
+      // Image names are not content-hashed and the service worker serves them cache-first,
+      // so a replaced photo must change the cache version or returning visitors keep the old one.
+      cacheHash.update(`bilder/${img.name}`).update('\0').update(buf);
+    }
   }
 
   // Service worker (production only): keeps every page readable offline after the first visit.

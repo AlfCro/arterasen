@@ -52,3 +52,8 @@ Genomgång av hela repot och Dalarnas sommarturismstatistik, följt av utökning
 
 - Visit Dalarna och Tillväxtverkets/SCB:s inkvarteringsstatistik för sommarturism i Dalarna och Rättvik/Siljan (Norge, Tyskland, Nederländerna, Danmark som största sommar-/helårsmarknader).
 - Creative Commons 4.0 deed-språkkoder (`deed.no`, `deed.zh-hans`, m.fl.).
+
+## Granskning före PR (Opus)
+
+- Bilderna under `bilder/` har inga innehållshashade namn och service workern hämtar dem från cachen först. När cacheversionen inte längre byggdes på `Date.now()` skulle ett utbytt foto med samma namn fastna hos återkommande besökare. Bildernas innehåll ingår nu i cacheversionen (`src/build.mjs`).
+- Målet i `plans/04-innehall.md` sa fortfarande "tre språk".

@@ -6,7 +6,7 @@ Senast uppdaterad: 2026-10-20
 
 ## Mål
 
-Föreningen har valt vilka platser som ska ha skyltar, och varje plats har en godkänd text på tre språk.
+Föreningen har valt vilka platser som ska ha skyltar, och varje plats har en godkänd svensk text, översatt till alla språk på sajten.
 
 ## Klart när
 
