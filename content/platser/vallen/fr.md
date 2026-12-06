@@ -29,7 +29,7 @@ fakta:
 
 Un alpage suédois est une ferme d’été dans la forêt. Une fois la neige fondue, les bêtes du village étaient conduites ici afin de laisser pousser les prairies près du village pour le fourrage d’hiver. L’été, les bergères (fäbodkullor) vivaient sur place. Elles gardaient le bétail, trayaient et transformaient le lait en beurre, fromage et messmör, un beurre de lactosérum sucré.
 
-Ärteråsen était l’alpage du village de Näset. Il est attesté depuis le XVIe siècle et, selon la tradition, encore plus ancien. Son apogée se situe au milieu du XIXe siècle, lorsque quelque deux cents bêtes paissaient sur la prairie. L’alpage fut utilisé jusqu’en 1954.
+Ärteråsen était l’alpage du village de Näset. Il est attesté depuis le XVIe siècle et, selon la tradition, encore plus ancien. Son apogée se situe au milieu du XIXe siècle, lorsque quelques centaines de bêtes paissaient sur la prairie. L’alpage fut utilisé jusqu’en 1954.
 
 Aujourd’hui, des vaches des montagnes suédoises (fjällkor) y paissent en été, et l’association entretient le savoir-faire de la vie d’alpage lors d’une semaine culturelle chaque été.
 
